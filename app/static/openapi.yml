@@ -1,0 +1,146 @@
+openapi: 3.0.3
+info:
+  title: Video API
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+paths:
+  /video:
+    get:
+      operationId: get_all_videos
+      responses: 
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+  
+  /video/{videoId}:
+    get:
+      operationId: get_a_video
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 0
+          description: Numeric ID of the video to get
+      responses: 
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+        '404':
+          description: Could not find video with that ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+    put:
+      operationId: add_a_video
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 0
+          description: Numeric ID of the video to add
+      requestBody: 
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Videos'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+        '409':
+          description: Video ID taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+    
+    patch:
+      operationId: update_a_video
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 0
+          description: Numeric ID of the video to update
+      requestBody: 
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Videos'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+        '404':
+          description: Video doesn't exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+    
+    delete:
+      operationId: delete_a_video
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 0
+          description: Numeric ID of the video to delete
+      responses:
+        '204':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+        '404':
+          description: Video doesn't exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+
+
+
+components:
+  schemas:
+    Videos:
+      type: object
+      required:
+        - name
+        - views
+        - likes
+      properties:
+        name:
+          type: string
+          description: Name of the Video
+        views:
+          type: integer
+          description: No. of views
+        likes:
+          type: integer
+          description: No. of likes
