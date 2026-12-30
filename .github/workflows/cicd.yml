@@ -40,9 +40,11 @@ jobs:
                   pip install -r app/requirements.txt       
             - name: Run tests with pytest
               run: |
+                  pip install -U pytest
                   pytest app/test.py --maxfail=1 --disable-warnings -q
     build-and-push:
         runs-on: ubuntu-latest
+        needs: [linting-and-formatting, testing]
         steps:
             - name: Checkout repository
               uses: actions/checkout@v6
@@ -59,7 +61,7 @@ jobs:
                   echo "Commit SHA: ${{ github.sha }}"
             - name: Use it as environment variable
               run: |
-                  echo "COMMIT_SHA=${{ github.sha }}" >> $GITHUB_ENV
+                  echo "COMMIT_SHA=${{ github.sha }}" | cut -c 1-7 >> $GITHUB_ENV
             - name: Build Docker image
               run: |
                   cd app
