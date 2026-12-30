@@ -1,5 +1,5 @@
 name: CI/CD Pipeline
-run-name: ${{ github.actor }} is learning GitHub Actions
+run-name: Deploy Video API by ${{ github.actor }}
 on: 
     push:
         branches:
@@ -20,7 +20,7 @@ jobs:
                   pipx install ruff
             - name: Lint code with Ruff
               run: |
-                  ruff check --output=github --target-version py312
+                  ruff check --output-format=github --target-version py312
             - name: Check code formatting with Ruff
               run: |
                   ruff format --diff --target-version py312
@@ -37,10 +37,10 @@ jobs:
             - name: Install dependencies
               run: |
                   python -m pip install --upgrade pip
-                  pip install -r requirements.txt       
+                  pip install -r app/requirements.txt       
             - name: Run tests with pytest
               run: |
-                  pytest test.py --maxfail=1 --disable-warnings -q
+                  pytest app/test.py --maxfail=1 --disable-warnings -q
     build-and-push:
         runs-on: ubuntu-latest
         steps:
@@ -53,7 +53,7 @@ jobs:
             - name: Install dependencies
               run: | 
                   python -m pip install --upgrade pip
-                  pip install -r requirements.txt
+                  pip install -r app/requirements.txt
             - name: Display commit SHA
               run: |
                   echo "Commit SHA: ${{ github.sha }}"
@@ -62,6 +62,7 @@ jobs:
                   echo "COMMIT_SHA=${{ github.sha }}" >> $GITHUB_ENV
             - name: Build Docker image
               run: |
+                  cd app
                   docker build -t video-api-image:$GITHUB_ENV .
             - name: Run Trivy vulnerability scanner
               uses: aquasecurity/trivy-action@v0.36.0
