@@ -110,6 +110,11 @@ class Video(Resource):
 
 api.add_resource(Video, '/video/<int:video_id>')
 
+class HealthCheck(Resource):
+    def get(self):
+        return {'status': 'healthy'}, 200
+
+api.add_resource(HealthCheck, '/health')
 
 if __name__ == '__main__':
     app.run(host="0.0.0.0", port=5000, debug=True)

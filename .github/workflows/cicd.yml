@@ -1,0 +1,90 @@
+name: CI/CD Pipeline
+run-name: ${{ github.actor }} is learning GitHub Actions
+on: 
+    push:
+        branches:
+            - main
+            - feature/*
+jobs:
+    linting-and-formatting:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: '3.12'      
+            - name: Install the code linting and formating tool Ruff
+              run: |
+                  pipx install ruff
+            - name: Lint code with Ruff
+              run: |
+                  ruff check --output=github --target-version py312
+            - name: Check code formatting with Ruff
+              run: |
+                  ruff format --diff --target-version py312
+              continue-on-error: true
+    testing:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: '3.12'
+            - name: Install dependencies
+              run: |
+                  python -m pip install --upgrade pip
+                  pip install -r requirements.txt       
+            - name: Run tests with pytest
+              run: |
+                  pytest test.py --maxfail=1 --disable-warnings -q
+    build-and-push:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: '3.12'
+            - name: Install dependencies
+              run: | 
+                  python -m pip install --upgrade pip
+                  pip install -r requirements.txt
+            - name: Display commit SHA
+              run: |
+                  echo "Commit SHA: ${{ github.sha }}"
+            - name: Use it as environment variable
+              run: |
+                  echo "COMMIT_SHA=${{ github.sha }}" >> $GITHUB_ENV
+            - name: Build Docker image
+              run: |
+                  docker build -t video-api-image:$GITHUB_ENV .
+            - name: Run Trivy vulnerability scanner
+              uses: aquasecurity/trivy-action@v0.36.0
+              with:
+                  image-ref: video-api-image:$GITHUB_ENV
+                  format: 'table'
+                  exit-code: '1'
+                  ignore-unfixed: true
+                  vuln-type: 'os,library'
+                  severity: 'CRITICAL,HIGH'
+            - name: Login to DockerHub
+              uses: docker/login-action@v2
+              with:
+                  username: ${{ secrets.DOCKER_USERNAME }}
+                  password: ${{ secrets.DOCKER_PASSWORD }}
+            - name: Tag and push
+              run: |
+                  docker tag video-api-image:$GITHUB_ENV ${{ secrets.DOCKER_USERNAME }}/video-api-image:$GITHUB_ENV
+                  docker push ${{ secrets.DOCKER_USERNAME }}/video-api-image:$GITHUB_ENV
+                  echo "Push has been successful!" 
+
+            
+        
+                  
+
+                
