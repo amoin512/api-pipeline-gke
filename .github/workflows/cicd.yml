@@ -41,6 +41,7 @@ jobs:
             - name: Run tests with pytest
               run: |
                   pip install -U pytest
+                  python main.py
                   pytest app/test.py --maxfail=1 --disable-warnings -q
     build-and-push:
         runs-on: ubuntu-latest
