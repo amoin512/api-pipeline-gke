@@ -6,7 +6,7 @@ BASE = "http://127.0.0.1:5000/"
 def all_videos():
     response = requests.get(BASE + "video/")
     for each_video in response.json():
-        print(each_video, sep='\n')
+        print(each_video)
 
 
 def get_video():
@@ -89,7 +89,7 @@ while choice != 'Q':
     elif choice == '2':
         get_video()
     elif choice == '3':
-        add_video()
+        add_video() 
     elif choice == '4':
         update_video()
     elif choice == '5':

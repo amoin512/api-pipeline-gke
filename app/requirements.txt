@@ -13,3 +13,4 @@ Werkzeug==1.0.1
 flasgger==0.9.7b2
 flask-swagger-ui==5.36.0
 flask-cors==6.0.5
+requests

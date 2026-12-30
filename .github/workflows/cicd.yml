@@ -85,9 +85,3 @@ jobs:
                   docker tag video-api-image:$GITHUB_ENV ${{ secrets.DOCKER_USERNAME }}/video-api-image:$GITHUB_ENV
                   docker push ${{ secrets.DOCKER_USERNAME }}/video-api-image:$GITHUB_ENV
                   echo "Push has been successful!" 
-
-            
-        
-                  
-
-                
